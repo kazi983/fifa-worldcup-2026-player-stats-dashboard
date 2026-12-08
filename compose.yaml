@@ -2,7 +2,6 @@
 #
 # Only `caddy` publishes ports. Ports published by Docker bypass ufw, so the
 # backend and the database must never get a `ports:` entry.
-name: worldcup
 
 # Cap container logs so they cannot fill the 40 GB disk
 x-logging: &logging
@@ -53,23 +52,14 @@ services:
     depends_on:
       - backend
     logging: *logging
+    networks:
+      default: {}
+      proxy:
+        aliases: [player-stats-frontend]
 
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      SITE_HOST: ${SITE_HOST}
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      # Certificates and ACME account; losing them means re-issuing
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - frontend
-    logging: *logging
+networks:
+  proxy:
+    external: true
 
 volumes:
   pgdata:
